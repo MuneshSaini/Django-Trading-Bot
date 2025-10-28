@@ -1,7 +1,6 @@
-# Binance Futures Testnet Trading Bot
+# Django Trading Bot
 
-A simplified trading bot for Binance USDT-M Futures Testnet, built in Python.  
-This project is part of the application task for the "Junior Python Developer – Crypto Trading Bot" position.
+A simplified trading bot for Binance USDT-M Futures Testnet, built in Python.
 
 ---
 
