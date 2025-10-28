@@ -1,113 +1,234 @@
-aiohappyeyeballs==2.6.1
-aiohttp==3.12.15
-aiosignal==1.4.0
-anyio==4.11.0
-appnope==0.1.4
-argon2-cffi==25.1.0
-argon2-cffi-bindings==25.1.0
-arrow==1.3.0
-asttokens==3.0.0
-async-lru==2.0.5
-attrs==25.3.0
-babel==2.17.0
-beautifulsoup4==4.14.2
-bleach==6.2.0
-certifi==2025.8.3
-cffi==2.0.0
-charset-normalizer==3.4.3
-comm==0.2.3
-dateparser==1.2.2
-debugpy==1.8.17
-decorator==5.2.1
-defusedxml==0.7.1
-executing==2.2.1
-fastjsonschema==2.21.2
-fqdn==1.5.1
-frozenlist==1.7.0
-h11==0.16.0
-httpcore==1.0.9
-httpx==0.28.1
-idna==3.10
-ipykernel==6.30.1
-ipython==9.6.0
-ipython_pygments_lexers==1.1.1
-ipywidgets==8.1.7
-isoduration==20.11.0
-jedi==0.19.2
-Jinja2==3.1.6
-json5==0.12.1
-jsonpointer==3.0.0
-jsonschema==4.25.1
-jsonschema-specifications==2025.9.1
-jupyter==1.1.1
-jupyter-console==6.6.3
-jupyter-events==0.12.0
-jupyter-lsp==2.3.0
-jupyter_client==8.6.3
-jupyter_core==5.8.1
-jupyter_server==2.17.0
-jupyter_server_terminals==0.5.3
-jupyterlab==4.4.9
-jupyterlab_pygments==0.3.0
-jupyterlab_server==2.27.3
-jupyterlab_widgets==3.0.15
-lark==1.3.0
-MarkupSafe==3.0.3
-matplotlib-inline==0.1.7
-mistune==3.1.4
-multidict==6.6.4
-nbclient==0.10.2
-nbconvert==7.16.6
-nbformat==5.10.4
-nest-asyncio==1.6.0
-notebook==7.4.7
-notebook_shim==0.2.4
-packaging==25.0
-pandocfilters==1.5.1
-parso==0.8.5
-pexpect==4.9.0
-platformdirs==4.4.0
-prometheus_client==0.23.1
-prompt_toolkit==3.0.52
-propcache==0.3.2
-psutil==7.1.0
-ptyprocess==0.7.0
-pure_eval==0.2.3
-pycparser==2.23
-pycryptodome==3.23.0
-Pygments==2.19.2
-python-binance==1.0.29
-python-dateutil==2.9.0.post0
-python-json-logger==3.3.0
-pytz==2025.2
-PyYAML==6.0.3
-pyzmq==27.1.0
-referencing==0.36.2
-regex==2025.9.18
-requests==2.32.5
-rfc3339-validator==0.1.4
-rfc3986-validator==0.1.1
-rfc3987-syntax==1.1.0
-rpds-py==0.27.1
-Send2Trash==1.8.3
-setuptools==80.9.0
-six==1.17.0
-sniffio==1.3.1
-soupsieve==2.8
-stack-data==0.6.3
-terminado==0.18.1
-tinycss2==1.4.0
-tornado==6.5.2
-traitlets==5.14.3
-types-python-dateutil==2.9.0.20250822
-typing_extensions==4.15.0
-tzlocal==5.3.1
-uri-template==1.3.0
-urllib3==2.5.0
-wcwidth==0.2.14
-webcolors==24.11.1
-webencodings==0.5.1
-websocket-client==1.8.0
-websockets==15.0.1
-widgetsnbextension==4.0.14
-yarl==1.20.1
+from src.bot import TradingBot
+from logs.logger import setup_logger
+
+logger = setup_logger(__name__)
+
+
+def print_banner():
+    """Print bot banner"""
+    banner = """
+    ╔════════════════════════════════════════════════╗
+    ║   BINANCE FUTURES TRADING BOT - TESTNET        ║
+    ║   Market | Limit | Stop-Limit Orders           ║
+    ╚════════════════════════════════════════════════╝
+    """
+    print(banner)
+
+
+def print_menu():
+    """Print main menu"""
+    menu = """
+    ═══════════════════ MAIN MENU ═══════════════════
+    
+    [1] Place Market Order
+    [2] Place Limit Order
+    [3] Place Stop-Limit Order
+    [4] View Open Orders
+    [5] Cancel Order
+    [6] Check Order Status
+    [7] View Account Balance
+    [8] View Positions
+    [9] Set Leverage
+    [10] Get Current Price
+    [0] Exit
+    
+    ═════════════════════════════════════════════════
+    """
+    print(menu)
+
+
+def get_user_input(prompt: str, input_type=str):
+    """Get and validate user input"""
+    while True:
+        try:
+            value = input(prompt)
+            if value.strip().lower() == 'q':
+                return None
+            
+            converted_value = input_type(value)
+            return converted_value
+            
+        except ValueError:
+            print(f"❌ Invalid input type. Expected {input_type.__name__}")
+        except KeyboardInterrupt:
+            print("\n\nExiting...")
+            return None
+
+
+def main():
+    """Main CLI interface"""
+    print_banner()
+    
+    try:
+        # Initialize bot (uses credentials from config.py)
+        print("\n🔄 Initializing bot...")
+        bot = TradingBot()
+        print("✅ Bot initialized successfully!\n")
+        
+        while True:
+            print_menu()
+            choice = get_user_input("Select an option: ", int)
+            
+            if choice is None or choice == 0:
+                print("\n👋 Goodbye!")
+                break
+            
+            try:
+                if choice == 1:  # Market Order
+                    print("\n📊 MARKET ORDER")
+                    symbol = get_user_input("Symbol (e.g., BTCUSDT): ").upper()
+                    side = get_user_input("Side (BUY/SELL): ").upper()
+                    quantity = get_user_input("Quantity: ", float)
+                    
+                    if None not in [symbol, side, quantity]:
+                        order = bot.place_market_order(symbol, side, quantity)
+                        print(f"\n✅ Order placed successfully!")
+                        print(f"Order ID: {order['orderId']}")
+                        print(f"Status: {order['status']}")
+                        print(f"Executed Quantity: {order['executedQty']}")
+                
+                elif choice == 2:  # Limit Order
+                    print("\n📊 LIMIT ORDER")
+                    symbol = get_user_input("Symbol (e.g., BTCUSDT): ").upper()
+                    side = get_user_input("Side (BUY/SELL): ").upper()
+                    quantity = get_user_input("Quantity: ", float)
+                    price = get_user_input("Limit Price: ", float)
+                    
+                    if None not in [symbol, side, quantity, price]:
+                        order = bot.place_limit_order(symbol, side, quantity, price)
+                        print(f"\n✅ Order placed successfully!")
+                        print(f"Order ID: {order['orderId']}")
+                        print(f"Status: {order['status']}")
+                        print(f"Price: {order['price']}")
+                
+                elif choice == 3:  # Stop-Limit Order
+                    print("\n📊 STOP-LIMIT ORDER")
+                    symbol = get_user_input("Symbol (e.g., BTCUSDT): ").upper()
+                    side = get_user_input("Side (BUY/SELL): ").upper()
+                    quantity = get_user_input("Quantity: ", float)
+                    stop_price = get_user_input("Stop Price: ", float)
+                    limit_price = get_user_input("Limit Price: ", float)
+                    
+                    if None not in [symbol, side, quantity, stop_price, limit_price]:
+                        order = bot.place_stop_limit_order(
+                            symbol, side, quantity, stop_price, limit_price
+                        )
+                        print(f"\n✅ Order placed successfully!")
+                        print(f"Order ID: {order['orderId']}")
+                        print(f"Status: {order['status']}")
+                        print(f"Stop Price: {stop_price}")
+                        print(f"Limit Price: {limit_price}")
+                
+                elif choice == 4:  # View Open Orders
+                    print("\n📋 OPEN ORDERS")
+                    symbol = get_user_input("Symbol (press Enter for all): ")
+                    if symbol:
+                        symbol = symbol.upper()
+                    else:
+                        symbol = None
+                    
+                    orders = bot.get_open_orders(symbol)
+                    
+                    if orders:
+                        print(f"\nFound {len(orders)} open order(s):\n")
+                        for order in orders:
+                            print(f"Order ID: {order['orderId']}")
+                            print(f"Symbol: {order['symbol']}")
+                            print(f"Side: {order['side']}")
+                            print(f"Type: {order['type']}")
+                            print(f"Price: {order['price']}")
+                            print(f"Quantity: {order['origQty']}")
+                            print(f"Status: {order['status']}")
+                            print("-" * 50)
+                    else:
+                        print("\nNo open orders found")
+                
+                elif choice == 5:  # Cancel Order
+                    print("\n❌ CANCEL ORDER")
+                    symbol = get_user_input("Symbol: ").upper()
+                    order_id = get_user_input("Order ID: ", int)
+                    
+                    if None not in [symbol, order_id]:
+                        result = bot.cancel_order(symbol, order_id)
+                        print(f"\n✅ Order {order_id} cancelled successfully!")
+                
+                elif choice == 6:  # Check Order Status
+                    print("\n🔍 ORDER STATUS")
+                    symbol = get_user_input("Symbol: ").upper()
+                    order_id = get_user_input("Order ID: ", int)
+                    
+                    if None not in [symbol, order_id]:
+                        order = bot.get_order_status(symbol, order_id)
+                        print(f"\nOrder ID: {order['orderId']}")
+                        print(f"Symbol: {order['symbol']}")
+                        print(f"Status: {order['status']}")
+                        print(f"Type: {order['type']}")
+                        print(f"Side: {order['side']}")
+                        print(f"Price: {order['price']}")
+                        print(f"Executed Qty: {order['executedQty']}/{order['origQty']}")
+                
+                elif choice == 7:  # View Balance
+                    print("\n💰 ACCOUNT BALANCE")
+                    balance = bot.get_account_balance()
+                    
+                    print("\nAsset Balances:")
+                    for asset in balance:
+                        bal = float(asset['balance'])
+                        if bal > 0:
+                            print(f"{asset['asset']}: {bal}")
+                
+                elif choice == 8:  # View Positions
+                    print("\n📍 OPEN POSITIONS")
+                    positions = bot.get_positions()
+                    
+                    found_positions = False
+                    for pos in positions:
+                        if float(pos['positionAmt']) != 0:
+                            found_positions = True
+                            print(f"\nSymbol: {pos['symbol']}")
+                            print(f"Position Amount: {pos['positionAmt']}")
+                            print(f"Entry Price: ${pos['entryPrice']}")
+                            print(f"Mark Price: ${pos['markPrice']}")
+                            print(f"Unrealized PnL: ${pos['unrealizedProfit']}")
+                            print(f"Leverage: {pos['leverage']}x")
+                            print("-" * 50)
+                    
+                    if not found_positions:
+                        print("\nNo open positions")
+                
+                elif choice == 9:  # Set Leverage
+                    print("\n⚡ SET LEVERAGE")
+                    symbol = get_user_input("Symbol: ").upper()
+                    leverage = get_user_input("Leverage (1-125): ", int)
+                    
+                    if None not in [symbol, leverage]:
+                        if 1 <= leverage <= 125:
+                            bot.set_leverage(symbol, leverage)
+                            print(f"\n✅ Leverage set to {leverage}x for {symbol}")
+                        else:
+                            print("\n❌ Leverage must be between 1 and 125")
+                
+                elif choice == 10:  # Get Price
+                    print("\n💲 CURRENT PRICE")
+                    symbol = get_user_input("Symbol: ").upper()
+                    
+                    if symbol:
+                        price = bot.get_current_price(symbol)
+                        print(f"\n{symbol}: ${price:,.2f}")
+                
+                else:
+                    print("\n❌ Invalid option. Please try again.")
+            
+            except Exception as e:
+                print(f"\n❌ Error: {e}")
+                logger.error(f"Operation failed: {e}", exc_info=True)
+            
+            input("\nPress Enter to continue...")
+    
+    except Exception as e:
+        print(f"\n❌ Bot initialization failed: {e}")
+        logger.error(f"Initialization failed: {e}", exc_info=True)
+
+
+if __name__ == "__main__":
+    main()
